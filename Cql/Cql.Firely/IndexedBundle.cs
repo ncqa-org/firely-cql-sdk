@@ -12,7 +12,7 @@ namespace Hl7.Cql.Fhir
 
             foreach (var entry in entries)
             {
-                var type = entry.Resource.GetType();
+                var type = entry.Resource?.GetType();
                 while (type != typeof(object) && type != null)
                 {
                     if (!_byType.TryGetValue(type, out var resources))
@@ -20,7 +20,7 @@ namespace Hl7.Cql.Fhir
                         resources = new List<Resource>();
                         _byType.Add(type, resources);
                     }
-                    resources.Add(entry.Resource);
+                    resources.Add(entry.Resource!);
                     type = type.BaseType;
                 }
             }
@@ -45,9 +45,16 @@ namespace Hl7.Cql.Fhir
             {
                 if (candidate is ICoded codedCandidate)
                 {
+                    // Return each matching resource once, even when several of its codings match.
                     var codings = codedCandidate.ToCodings();
                     foreach (var coding in codings)
-                        if (filter(coding)) yield return candidate;
+                    {
+                        if (filter(coding))
+                        {
+                            yield return candidate;
+                            break;
+                        }
+                    }
                 }
             }
         }
@@ -58,9 +65,16 @@ namespace Hl7.Cql.Fhir
 
             foreach (var candidate in candidates)
             {
+                // Return each matching resource once, even when several of its codings match.
                 var codings = getCodes.Invoke(candidate);
                 foreach (var coding in codings)
-                    if (filter(coding)) yield return candidate;
+                {
+                    if (filter(coding))
+                    {
+                        yield return candidate;
+                        break;
+                    }
+                }
             }
         }
 

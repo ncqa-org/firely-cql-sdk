@@ -257,11 +257,12 @@ namespace Hl7.Cql.Packaging
             switch (resultTypeSpecifier)
             {
                 case IntervalTypeSpecifier interval:
-                    if (interval.pointType is null)
-                        return null;
-
-                    var pointType = TypeEntryFor(interval.pointType);
-                    return TypeEntryFor(CqlPrimitiveType.Interval, pointType);
+                    {
+                        if (interval.pointType is null)
+                            return null;
+                        var pointType = TypeEntryFor(interval.pointType);
+                        return TypeEntryFor(CqlPrimitiveType.Interval, pointType);
+                    }
                 case ListTypeSpecifier list:
                     if (list.elementType is null)
                         return null;
@@ -275,8 +276,9 @@ namespace Hl7.Cql.Packaging
                 case TupleTypeSpecifier:
                     return new CqlTypeToFhirMapping(FHIRAllTypes.Basic, CqlPrimitiveType.Tuple);
                 default:
-                    return null;
+                    break;
             }
+            return null;
         }
 
         /// <summary>
@@ -288,7 +290,7 @@ namespace Hl7.Cql.Packaging
         {
             if (!string.IsNullOrWhiteSpace(name))
             {
-                if (name.StartsWith("{urn:hl7-org:elm-types:r1}"))
+                if (name.StartsWith("{urn:hl7-org:elm-types:r1}", StringComparison.Ordinal))
                 {
                     int prefixLength = "{urn:hl7-org:elm-types:r1}".Length;
                     var remainder = name.Substring(prefixLength);
@@ -297,7 +299,7 @@ namespace Hl7.Cql.Packaging
                     else
                         return null;
                 }
-                else if (name.StartsWith("{http://hl7.org/fhir}"))
+                else if (name.StartsWith("{http://hl7.org/fhir}", StringComparison.Ordinal))
                 {
                     int prefixLength = "{http://hl7.org/fhir}".Length;
                     var remainder = name.Substring(prefixLength);
