@@ -112,6 +112,8 @@ namespace Hl7.Cql.Fhir
                     return objectResult switch
                     {
                         IEnumerable<DataType> idt => idt.ToCodings(),
+                        // Firely SDK 6.x returns no codings for non-coded types instead of throwing
+                        DataType dt when dt is not ICoded && dt is not Coding => throw new NotSupportedException($"Cannot retrieve by code on property '{codeProperty.Name}' of type {dt.GetType()}."),
                         DataType dt => dt.ToCodings(),
                         _ => Enumerable.Empty<Coding>()
                     };
