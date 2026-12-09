@@ -298,7 +298,7 @@ namespace CoreTests
             var parameters = new ParameterComponent()
             {
                 Name = "param1",
-                Value = new Time(new Hl7.Cql.Iso8601.TimeIso8601(1, 1, 1, 1, 0, 0, false).ToString()),
+                Value = new Time("01:01:01.001"),
             };
 
             var converted = FhirTypeConverter.Convert<CqlTime>(parameters);

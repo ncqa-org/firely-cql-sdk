@@ -71,7 +71,8 @@ namespace CoreTests
             var fdt = new FhirDateTime(2023, 12, 11, 9, 41, 30, TimeSpan.FromHours(-5));
             var fdts = fdt.ToString();
             var fs = new FhirDateTime(fdts);
-            Assert.AreEqual(fdt, fs);
+            Assert.AreEqual(fdt.ToString(), fs.ToString());
+            Assert.AreEqual(fdt.ToDateTimeOffset(TimeSpan.Zero), fs.ToDateTimeOffset(TimeSpan.Zero));
 
             var expressions = eb.Build();
             Assert.IsNotNull(expressions);
@@ -92,7 +93,7 @@ namespace CoreTests
 
             var property = eb.GetProperty(typeof(MeasureReport.PopulationComponent), "id");
             Assert.AreEqual(typeof(Element), property.DeclaringType);
-            Assert.AreEqual(nameof(Element.ElementId), property.Name);
+            Assert.AreEqual(nameof(Element.ElementIdElement), property.Name);
         }
 
     }
